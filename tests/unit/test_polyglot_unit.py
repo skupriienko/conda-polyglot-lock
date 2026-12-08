@@ -8,14 +8,12 @@ from conda_polyglot_lock import (
     UpgradeCandidate,
     audit_kantian_licenses_raw,
     detect_drift,
-    issue_offline_token,
     ping_raw,
     plan_evopip_upgrades_raw,
     score_pyrisk_raw,
     synthesize_conda_env,
     translate_manifest,
     using_rust_backend,
-    verify_license_token,
 )
 
 
@@ -76,7 +74,3 @@ def test_manifest_translation_drift_and_license() -> None:
 
     syn = synthesize_conda_env(["pandas==2.2.2"], name="data-env")
     assert "name: data-env" in syn["yaml"]
-
-    tok = issue_offline_token("acme", "org")
-    assert verify_license_token(tok)["valid"] is True
-    assert verify_license_token("polyglot_offline_acme_org_bad")["valid"] is False

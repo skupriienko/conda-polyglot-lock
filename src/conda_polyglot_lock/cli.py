@@ -1,4 +1,4 @@
-"""Command-line interface for conda-polyglot-lock (9 subcommands)."""
+"""Command-line interface for conda-polyglot-lock (8 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .license_guard import verify_license_token
 from .manifests import detect_drift, synthesize_conda_env, translate_manifest
 from .rust_core import (
     audit_kantian_licenses_raw,
@@ -52,9 +51,6 @@ def main(argv: list[str] | None = None) -> int:
 
     p_evo = sub.add_parser("upgrade-plan", help="Plan EvoPip topological upgrade waves")
     p_evo.add_argument("input_json", type=Path)
-
-    p_vlic = sub.add_parser("verify-license", help="Verify Community Seed or commercial license token")
-    p_vlic.add_argument("--token", default=None)
 
     p_bench = sub.add_parser("benchmark", help="Benchmark Python fallback vs Pure Safe Rust worker")
     p_bench.add_argument("--iterations", type=int, default=200)
@@ -102,9 +98,6 @@ def main(argv: list[str] | None = None) -> int:
         raw = json.loads(args.input_json.read_text(encoding="utf-8"))
         cands = raw["candidates"] if isinstance(raw, dict) else raw
         _emit(plan_evopip_upgrades_raw(cands))
-        return 0
-    if args.command == "verify-license":
-        _emit(verify_license_token(args.token))
         return 0
     if args.command == "benchmark":
         _emit(benchmark_backends(args.iterations))

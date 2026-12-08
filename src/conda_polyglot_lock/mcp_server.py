@@ -5,7 +5,6 @@ import json
 import sys
 from typing import Any, TextIO
 
-from .license_guard import verify_license_token
 from .manifests import detect_drift, synthesize_conda_env, translate_manifest
 from .rust_core import (
     audit_kantian_licenses_raw,
@@ -15,7 +14,7 @@ from .rust_core import (
 )
 
 SERVER_NAME = "conda-polyglot-lock-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.0.1"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304
 
@@ -88,11 +87,6 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "polyglot_verify_license",
-        "description": "Verify Community Seed or commercial license token.",
-        "inputSchema": {"type": "object", "properties": {"token": {"type": "string"}}},
-    },
-    {
         "name": "polyglot_benchmark",
         "description": "Benchmark Python fallback vs Pure Safe Rust worker.",
         "inputSchema": {"type": "object", "properties": {"iterations": {"type": "integer"}}},
@@ -129,8 +123,6 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return score_pyrisk_raw(args["dependencies"])
     if name == "polyglot_plan_evopip_upgrades":
         return plan_evopip_upgrades_raw(args["candidates"])
-    if name == "polyglot_verify_license":
-        return verify_license_token(args.get("token"))
     if name == "polyglot_benchmark":
         return benchmark_backends(int(args.get("iterations", 200)))
     raise KeyError(f"Unknown tool {name!r}")

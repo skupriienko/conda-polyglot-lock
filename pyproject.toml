@@ -12,14 +12,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "conda-polyglot-lock"
-version = "1.0.0"
-description = "Zero-dependency Conda/Python/Rust polyglot lockfile translator, drift detector, Kantian transitive SPDX license prover, PyRisk scorer, and EvoPip wave planner with Pure Safe Rust core, CLI, and MCP server."
+version = "1.0.1"
+description = "Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python + Pure Safe Rust."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE", "LICENSE-COMMERCIAL.md"]
+license-files = ["LICENSE", "NOTICE"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

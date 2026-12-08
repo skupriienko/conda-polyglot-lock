@@ -19,7 +19,6 @@ def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:
     assert cli_main(["translate", str(req), "--from", "requirements.txt", "--to", "pyproject.toml"]) == 0
     assert cli_main(["drift", str(req), str(env)]) == 0
     assert cli_main(["synthesize-conda", "numpy==2.1.0"]) == 0
-    assert cli_main(["verify-license"]) == 0
     assert cli_main(["benchmark", "--iterations", "10"]) == 0
 
     graph = tmp_path / "graph.json"
@@ -42,7 +41,10 @@ def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "polyglot_verify_license", "arguments": {}},
+            "params": {
+                "name": "polyglot_audit_kantian_licenses",
+                "arguments": {"nodes": [{"name": "app", "license": "MIT", "deps": []}]},
+            },
         },
     ]
     stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
@@ -51,7 +53,7 @@ def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:
     resps = [json.loads(line) for line in stdout.getvalue().strip().splitlines()]
     assert len(resps) == 3
     assert resps[0]["result"]["protocolVersion"] == PROTOCOL_VERSION
-    assert len(resps[1]["result"]["tools"]) == len(TOOLS) == 8
+    assert len(resps[1]["result"]["tools"]) == len(TOOLS) == 7
     assert resps[2]["result"]["isError"] is False
 
 

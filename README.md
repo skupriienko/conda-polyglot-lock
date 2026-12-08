@@ -1,20 +1,12 @@
 # conda-polyglot-lock
 
-[![CI](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![Safe Rust](https://img.shields.io/badge/rust-%23!%5Bforbid(unsafe__code)%5D-orange.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-brightgreen.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) [![Try Live](https://img.shields.io/badge/Try%20Live-skupriienko.github.io%2F%23ai--lab-teal.svg)](https://skupriienko.github.io/#ai-lab)
+[![CI](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![Safe Rust](https://img.shields.io/badge/rust-%23!%5Bforbid(unsafe__code)%5D-orange.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-brightgreen.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
-Zero-dependency Conda, Python, and Rust polyglot lockfile translator, drift detector, Kantian transitive SPDX license prover, PyRisk scorer, and EvoPip wave planner.
+Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python with a Pure Safe Rust acceleration core.
 
 ## Why It Exists
 
-Modern polyglot data-science and systems stacks drift silently across `conda-lock.yml`, `pyproject.toml`, `requirements.txt`, and `Cargo.toml`. `conda-polyglot-lock` eliminates multi-manifest blind spots without pulling heavy solver dependencies into your runtime.
-
-## First-Principles Architecture
-
-- **Manifest Translator & Drift Detector (`manifests.py`)**: Parses Conda, pip, and Cargo manifests into typed `PolyglotPackage` records, detects version/channel drift, and synthesizes reproducible Conda environments.
-- **Kantian Transitive SPDX License Prover (`rust_core` / `conda_polyglot_core`)**: Evaluates transitive dependency graphs for license compatibility and copyleft contagion in Pure Safe Rust with exact pure-Python fallback parity.
-- **PyRisk Dependency Scorer**: Scores dependency trees (`PyRiskDependency`) for supply-chain exposure, unpinned ranges, and maintenance risk.
-- **EvoPip Wave Planner**: Groups `UpgradeCandidate` nodes into conflict-free topological upgrade waves.
-- **Commercial License Guard (`license_guard.py`)**: Offline/online HMAC-SHA256 verification for enterprise deployments.
+Polyglot Python, Conda, and Rust stacks drift silently between `environment.yml`, `requirements.txt`, `pyproject.toml`, and `Cargo.toml`. One unpinned transitive dependency pulls a copyleft license into a permissive build or diverges between local Conda and production pip. `conda-polyglot-lock` catches manifest drift, proves transitive SPDX compliance, scores supply-chain risk, and stages topological upgrade waves without pulling heavy solver dependencies into your runtime.
 
 ## Installation
 
@@ -27,27 +19,33 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## CLI Quickstart
 
-Available subcommands: `benchmark`, `drift`, `license-audit`, `mcp`, `risk-score`, `synthesize-conda`, `translate`, `upgrade-plan`, `verify-license`
+Subcommands: `translate`, `drift`, `synthesize-conda`, `license-audit`, `risk-score`, `upgrade-plan`, `benchmark`, `mcp`.
 
 ```bash
 conda-polyglot-lock --help
-conda-polyglot-lock translate --help
+conda-polyglot-lock synthesize-conda numpy==2.1.0 scipy==1.14.0 --name ml-env
 ```
 
 ## Python API Quickstart
 
 ```python
-from conda_polyglot_lock import PolyglotPackage, detect_drift, audit_kantian_licenses_raw
+from conda_polyglot_lock import LicenseNode, audit_kantian_licenses_raw
 
-report = audit_kantian_licenses_raw({"packages": [{"name": "numpy", "license": "BSD-3-Clause", "deps": []}]})
-print(report)
+nodes = [
+    LicenseNode("app", "Apache-2.0", ("numpy",)).to_dict(),
+    LicenseNode("numpy", "BSD-3-Clause", ()).to_dict(),
+]
+report = audit_kantian_licenses_raw(nodes, policy="permissive")
+print(report["compliant"])
 ```
+
+See [examples/quickstart.py](examples/quickstart.py) for a full runnable example.
 
 ## MCP Server Configuration
 
 Expose this toolkit over stdio JSON-RPC 2.0 (`MCP 2026-07-28`) via `conda-polyglot-lock-mcp`.
 
-Available MCP tools: `polyglot_translate_manifest`, `polyglot_detect_drift`, `polyglot_synthesize_conda`, `polyglot_audit_kantian_licenses`, `polyglot_score_pyrisk`, `polyglot_plan_evopip_upgrades`, `polyglot_benchmark`
+Available MCP tools: `polyglot_translate_manifest`, `polyglot_detect_drift`, `polyglot_synthesize_conda`, `polyglot_audit_kantian_licenses`, `polyglot_score_pyrisk`, `polyglot_plan_evopip_upgrades`, `polyglot_benchmark`.
 
 ```json
 {
@@ -60,6 +58,22 @@ Available MCP tools: `polyglot_translate_manifest`, `polyglot_detect_drift`, `po
 }
 ```
 
+## Technical Architecture & Specialist Reference
+
+- **Manifest Translator & Drift Detector (`manifests.py`)**: Parses `requirements.txt`, `environment.yml`, `pyproject.toml`, and JSON into typed `PolyglotPackage` records, detects `only_in_left`, `only_in_right`, and `version_mismatches`, and synthesizes deterministic Conda environments.
+- **Kantian Transitive SPDX License Prover (`rust_core` / `conda_polyglot_core`)**: Evaluates transitive dependency graphs (`LicenseNode`) against `permissive`, `weak-copyleft`, and `copyleft` policies in Pure Safe Rust (`#![forbid(unsafe_code)]`) with exact pure-Python fallback parity.
+- **PyRisk Dependency Scorer (`rust_core`)**: Scores `PyRiskDependency` records on maintainer count, days since release, signature presence, known CVEs, and unpinned ranges.
+- **EvoPip Wave Planner (`rust_core`)**: Groups `UpgradeCandidate` nodes into topological upgrade waves, isolating major version bumps into gated waves.
+
+## When NOT to Use
+
+- Do not use `conda-polyglot-lock` as a full SAT/libsolv package resolver; use `conda`, `mamba`, or `uv` for actual wheel/tarball resolution and installation.
+- Do not rely on it for binary ABI compatibility checks across compiled C/CUDA extensions.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
+
 ## License
 
-Licensed under **Apache-2.0** for open-source and Community Seed use (free for organizations with `<200` employees and `<$10M` annual revenue). See [LICENSE](LICENSE) and [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) for commercial SLA and enterprise licensing terms.
+Licensed under **Apache-2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

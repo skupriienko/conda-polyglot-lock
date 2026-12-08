@@ -1,7 +1,6 @@
 """Zero-dependency Conda/Python/Rust polyglot lockfile translator, drift detector, Kantian SPDX prover, PyRisk scorer, and EvoPip wave planner."""
 from __future__ import annotations
 
-from .license_guard import issue_offline_token, verify_license_token
 from .manifests import detect_drift, parse_manifest, synthesize_conda_env, translate_manifest
 from .models import LicenseNode, PolyglotPackage, PyRiskDependency, UpgradeCandidate
 from .rust_core import (
@@ -13,7 +12,7 @@ from .rust_core import (
     using_rust_backend,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "LicenseNode",
@@ -24,7 +23,6 @@ __all__ = [
     "audit_kantian_licenses_raw",
     "benchmark_backends",
     "detect_drift",
-    "issue_offline_token",
     "parse_manifest",
     "ping_raw",
     "plan_evopip_upgrades_raw",
@@ -32,5 +30,4 @@ __all__ = [
     "synthesize_conda_env",
     "translate_manifest",
     "using_rust_backend",
-    "verify_license_token",
 ]
