@@ -1,6 +1,6 @@
 # conda-polyglot-lock
 
-[![CI](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![Safe Rust](https://img.shields.io/badge/rust-%23!%5Bforbid(unsafe__code)%5D-orange.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-brightgreen.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg) [![CI](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/conda-polyglot-lock/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![Safe Rust](https://img.shields.io/badge/rust-%23!%5Bforbid(unsafe__code)%5D-orange.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-brightgreen.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
 Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python with a Pure Safe Rust acceleration core.
 
