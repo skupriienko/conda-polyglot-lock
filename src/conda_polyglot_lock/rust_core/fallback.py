@@ -1,4 +1,5 @@
 """Pure-Python fallback implementation matching Pure Safe Rust worker parity."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -139,7 +140,9 @@ def plan_evopip_upgrades(candidates: Sequence[Mapping[str, Any]]) -> dict[str, A
     for name, is_major, _, _ in items:
         if is_major:
             if minor_batch:
-                waves.append({"wave": wave_num, "kind": "batched_minor_patch", "packages": minor_batch})
+                waves.append(
+                    {"wave": wave_num, "kind": "batched_minor_patch", "packages": minor_batch}
+                )
                 minor_batch = []
                 wave_num += 1
             waves.append({"wave": wave_num, "kind": "isolated_major_gate", "packages": [name]})

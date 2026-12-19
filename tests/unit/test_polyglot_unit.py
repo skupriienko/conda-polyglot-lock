@@ -1,4 +1,5 @@
 """Unit tests for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 from conda_polyglot_lock import (
@@ -67,7 +68,9 @@ def test_manifest_translation_drift_and_license() -> None:
     drift_ok = detect_drift("requirements.txt", req_txt, "environment.yml", tr["rendered"])
     assert drift_ok["in_sync"] is True
 
-    drift_bad = detect_drift("requirements.txt", "numpy==2.0.0\n", "environment.yml", tr["rendered"])
+    drift_bad = detect_drift(
+        "requirements.txt", "numpy==2.0.0\n", "environment.yml", tr["rendered"]
+    )
     assert drift_bad["in_sync"] is False
     assert len(drift_bad["version_mismatches"]) == 1
     assert drift_bad["only_in_right"] == ["scipy"]

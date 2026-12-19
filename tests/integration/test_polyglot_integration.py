@@ -1,4 +1,5 @@
 """Integration tests for conda-polyglot-lock CLI, MCP server, and 0-Cyrillic purity."""
+
 from __future__ import annotations
 
 import io
@@ -14,9 +15,14 @@ def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:
     req = tmp_path / "requirements.txt"
     req.write_text("numpy==2.1.0\n", encoding="utf-8")
     env = tmp_path / "environment.yml"
-    env.write_text("name: test\nchannels:\n  - conda-forge\ndependencies:\n  - numpy=2.1.0\n", encoding="utf-8")
+    env.write_text(
+        "name: test\nchannels:\n  - conda-forge\ndependencies:\n  - numpy=2.1.0\n", encoding="utf-8"
+    )
 
-    assert cli_main(["translate", str(req), "--from", "requirements.txt", "--to", "pyproject.toml"]) == 0
+    assert (
+        cli_main(["translate", str(req), "--from", "requirements.txt", "--to", "pyproject.toml"])
+        == 0
+    )
     assert cli_main(["drift", str(req), str(env)]) == 0
     assert cli_main(["synthesize-conda", "numpy==2.1.0"]) == 0
     assert cli_main(["benchmark", "--iterations", "10"]) == 0
@@ -30,7 +36,10 @@ def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:
     assert cli_main(["risk-score", str(deps)]) == 0
 
     cands = tmp_path / "cands.json"
-    cands.write_text('{"candidates": [{"name": "app", "is_major": false, "transitive_depth": 0}]}', encoding="utf-8")
+    cands.write_text(
+        '{"candidates": [{"name": "app", "is_major": false, "transitive_depth": 0}]}',
+        encoding="utf-8",
+    )
     assert cli_main(["upgrade-plan", str(cands)]) == 0
 
     reqs = [

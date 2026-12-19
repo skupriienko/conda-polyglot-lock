@@ -1,4 +1,5 @@
 """Hypothesis property tests for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 from hypothesis import given

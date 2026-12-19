@@ -1,4 +1,5 @@
 """Fuzz tests for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 import io
@@ -13,7 +14,10 @@ from conda_polyglot_lock.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_serve
 
 def test_fuzz_empty_and_malformed_inputs() -> None:
     assert audit_kantian_licenses_raw([])["node_count"] == 0
-    assert audit_kantian_licenses_raw([{"name": "", "license": "GPL-3.0", "deps": []}])["node_count"] == 0
+    assert (
+        audit_kantian_licenses_raw([{"name": "", "license": "GPL-3.0", "deps": []}])["node_count"]
+        == 0
+    )
     assert score_pyrisk_raw([])["package_count"] == 0
     assert plan_evopip_upgrades_raw([])["wave_count"] == 0
     assert plan_evopip_upgrades_raw([{"name": "", "is_major": True}])["wave_count"] == 0

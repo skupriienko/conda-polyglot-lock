@@ -1,4 +1,5 @@
 """Typed data models for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field

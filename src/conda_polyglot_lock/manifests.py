@@ -1,4 +1,5 @@
 """Polyglot manifest translator, drift detector, and Conda environment synthesizer."""
+
 from __future__ import annotations
 
 import json
@@ -83,7 +84,7 @@ def parse_manifest(fmt: str, content: str) -> dict[str, str]:
                 if "]" in stripped:
                     in_deps = False
                 m_dep = _TOML_DEP_RE.match(stripped.rstrip("]"))
-                spec = m_dep.group(1) if m_dep else stripped.strip('",\'')
+                spec = m_dep.group(1) if m_dep else stripped.strip("\",'")
                 if spec:
                     m = _REQ_RE.match(spec)
                     if m:
@@ -115,9 +116,9 @@ def translate_manifest(source_format: str, target_format: str, content: str) -> 
         lines = [f"{name}=={ver}" if ver != "*" else name for name, ver in pkgs.items()]
         rendered = "\n".join(lines) + ("\n" if lines else "")
     elif tgt in {"environment.yml", "conda", "yaml"}:
-        rendered = synthesize_conda_env(
-            [{"name": n, "version": v} for n, v in pkgs.items()]
-        )["yaml"]
+        rendered = synthesize_conda_env([{"name": n, "version": v} for n, v in pkgs.items()])[
+            "yaml"
+        ]
     elif tgt in {"pyproject.toml", "pyproject"}:
         deps_lines = [
             f'    "{name}=={ver}",' if ver != "*" else f'    "{name}",'
@@ -182,7 +183,9 @@ def synthesize_conda_env(
         else:
             pkg_name = str(item.get("name", "")).strip()
             if pkg_name:
-                norm_pkgs.append((_norm_name(pkg_name), str(item.get("version", "*")).strip() or "*"))
+                norm_pkgs.append(
+                    (_norm_name(pkg_name), str(item.get("version", "*")).strip() or "*")
+                )
 
     norm_pkgs.sort(key=lambda pair: pair[0])
     ch_list = [str(c).strip() for c in channels if str(c).strip()] or ["conda-forge"]

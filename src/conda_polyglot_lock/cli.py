@@ -1,4 +1,5 @@
 """Command-line interface for conda-polyglot-lock (8 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -26,27 +27,40 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_tr = sub.add_parser("translate", help="Translate manifest between requirements.txt, environment.yml, pyproject.toml, json")
+    p_tr = sub.add_parser(
+        "translate",
+        help="Translate manifest between requirements.txt, environment.yml, pyproject.toml, json",
+    )
     p_tr.add_argument("input_file", type=Path)
     p_tr.add_argument("--from", dest="source_format", required=True)
     p_tr.add_argument("--to", dest="target_format", required=True)
 
-    p_dr = sub.add_parser("drift", help="Detect package/version drift between two polyglot manifests")
+    p_dr = sub.add_parser(
+        "drift", help="Detect package/version drift between two polyglot manifests"
+    )
     p_dr.add_argument("left_file", type=Path)
     p_dr.add_argument("right_file", type=Path)
     p_dr.add_argument("--left-format", default="requirements.txt")
     p_dr.add_argument("--right-format", default="environment.yml")
 
-    p_syn = sub.add_parser("synthesize-conda", help="Synthesize deterministic Conda environment.yml")
+    p_syn = sub.add_parser(
+        "synthesize-conda", help="Synthesize deterministic Conda environment.yml"
+    )
     p_syn.add_argument("packages", nargs="+", help="Package specs such as numpy==2.1.0")
     p_syn.add_argument("--name", default="polyglot-env")
     p_syn.add_argument("--channel", action="append", dest="channels")
 
-    p_lic = sub.add_parser("license-audit", help="Run Kantian transitive SPDX license contamination audit")
+    p_lic = sub.add_parser(
+        "license-audit", help="Run Kantian transitive SPDX license contamination audit"
+    )
     p_lic.add_argument("input_json", type=Path)
-    p_lic.add_argument("--policy", default="permissive", choices=["permissive", "weak-copyleft", "copyleft"])
+    p_lic.add_argument(
+        "--policy", default="permissive", choices=["permissive", "weak-copyleft", "copyleft"]
+    )
 
-    p_risk = sub.add_parser("risk-score", help="Score PyRisk supply-chain risk for dependencies JSON")
+    p_risk = sub.add_parser(
+        "risk-score", help="Score PyRisk supply-chain risk for dependencies JSON"
+    )
     p_risk.add_argument("input_json", type=Path)
 
     p_evo = sub.add_parser("upgrade-plan", help="Plan EvoPip topological upgrade waves")

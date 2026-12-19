@@ -1,4 +1,5 @@
 """Runnable quickstart for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 from conda_polyglot_lock import (
@@ -25,18 +26,24 @@ def main() -> None:
         LicenseNode("gpl_plugin", "GPL-3.0", ()).to_dict(),
     ]
     lic_report = audit_kantian_licenses_raw(nodes, policy="permissive")
-    print("License compliant:", lic_report["compliant"], "violations:", lic_report["violation_count"])
+    print(
+        "License compliant:", lic_report["compliant"], "violations:", lic_report["violation_count"]
+    )
 
-    risk = score_pyrisk_raw([
-        PyRiskDependency("numpy", 10, 5, True, 0, False).to_dict(),
-        PyRiskDependency("legacy_pkg", 1, 900, False, 2, True).to_dict(),
-    ])
+    risk = score_pyrisk_raw(
+        [
+            PyRiskDependency("numpy", 10, 5, True, 0, False).to_dict(),
+            PyRiskDependency("legacy_pkg", 1, 900, False, 2, True).to_dict(),
+        ]
+    )
     print("High-risk dependencies:", risk["high_risk_count"])
 
-    waves = plan_evopip_upgrades_raw([
-        UpgradeCandidate("numpy", False, 1, []).to_dict(),
-        UpgradeCandidate("scipy", True, 2, ["numpy"]).to_dict(),
-    ])
+    waves = plan_evopip_upgrades_raw(
+        [
+            UpgradeCandidate("numpy", False, 1, []).to_dict(),
+            UpgradeCandidate("scipy", True, 2, ["numpy"]).to_dict(),
+        ]
+    )
     print("Upgrade wave count:", waves["wave_count"])
 
 

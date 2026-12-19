@@ -1,4 +1,5 @@
 """Deterministic mutation tests for conda-polyglot-lock."""
+
 from __future__ import annotations
 
 from conda_polyglot_lock import (
@@ -35,5 +36,15 @@ def test_mutation_major_flag_isolates_wave() -> None:
 
 
 def test_mutation_version_bump_triggers_drift() -> None:
-    assert detect_drift("requirements.txt", "numpy==2.1.0\n", "requirements.txt", "numpy==2.1.0\n")["in_sync"] is True
-    assert detect_drift("requirements.txt", "numpy==2.1.0\n", "requirements.txt", "numpy==2.2.0\n")["in_sync"] is False
+    assert (
+        detect_drift("requirements.txt", "numpy==2.1.0\n", "requirements.txt", "numpy==2.1.0\n")[
+            "in_sync"
+        ]
+        is True
+    )
+    assert (
+        detect_drift("requirements.txt", "numpy==2.1.0\n", "requirements.txt", "numpy==2.2.0\n")[
+            "in_sync"
+        ]
+        is False
+    )
