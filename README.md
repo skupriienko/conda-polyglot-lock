@@ -18,7 +18,7 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## Quickstart
 
-Overview of this section for `conda-polyglot-lock`.
+Run `conda-polyglot-lock` directly from the CLI or Python API to translate manifests and audit transitive licenses.
 
 ### CLI
 
@@ -70,13 +70,16 @@ Available MCP tools: `polyglot_translate_manifest`, `polyglot_detect_drift`, `po
 
 ## Competitive Comparison Matrix
 
-| Capability | `conda-polyglot-lock` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- |
-| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
-| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
-| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
-| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
-| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
+| Capability | `conda-polyglot-lock` | `prefix-dev/pixi` | `conda-incubator/conda-lock` | `astral-sh/uv` | `mamba-org/mamba` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Transitive SPDX policy prover | Built-in (`audit_kantian_licenses_raw`) | Lockfile only | Lockfile only | Lockfile only | Solver only |
+| PyRisk supply-chain scorer | Built-in (`polyglot_score_pyrisk`) | None | None | None | None |
+| Manifest drift (`req` / `env.yml` / `pyproject`) | Built-in (`polyglot_detect_drift`) | Unified `pixi.toml` | `conda-lock.yml` | `uv.lock` (PyPI) | `environment.yml` |
+| Full SAT / libsolv package install | No (audit & translate only) | Yes (Rattler + uv) | Generates lockfile | Yes (PubGrub) | Yes (libmamba) |
+| Runtime dependencies | Zero (`stdlib` + Safe Rust) | Rust binary | Python + solvers | Rust binary | C++ / libsolv |
+| Stdio MCP server | Built-in (`7` tools) | None | None | None | None |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for primary sources including `PEP 751` (`pylock.toml`) and `Rattler`.
 
 ## When NOT to Use
 

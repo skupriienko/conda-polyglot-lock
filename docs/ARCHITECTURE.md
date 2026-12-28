@@ -1,179 +1,110 @@
-# conda-polyglot-lock — Architecture
+# `conda-polyglot-lock` Architecture
 
 ## Overview
 
-Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python with a Pure Safe Rust acceleration core.
+`conda-polyglot-lock` is a zero-dependency polyglot manifest translator, drift detector, transitive **SPDX license compliance prover**, supply-chain risk scorer, and topological upgrade-wave planner (`dependencies = []`, Python 3.10+). It catches silent version divergence between `environment.yml`, `requirements.txt`, `pyproject.toml`, and `Cargo.toml` and blocks accidental transitive copyleft (e.g., GPL) contamination inside permissive builds.
 
-`conda-polyglot-lock` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
+The runtime exposes an 8-subcommand CLI (`conda-polyglot-lock`), a 7-tool stdio JSON-RPC 2.0 MCP server (`conda-polyglot-lock-mcp`, `MCP 2026-07-28`), and an optional Pure Safe Rust (`#![forbid(unsafe_code)]`) worker (`conda_polyglot_core`) with exact pure-Python fallback parity.
 
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`conda-polyglot-lock-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# conda-polyglot-lock — Architecture
-
-## Overview
-
-Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python with a Pure Safe Rust acceleration core.
-
-`conda-polyglot-lock` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
+## Dual-Plane System Architecture
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
+  requirements.txt | environment.yml | pyproject.toml | JSON Graphs
+                                |
+                                v
+  +-------------------------------------------------------------------+
+  |  Public Surface: CLI (8 cmds) | Python SDK | MCP Server (7 tools) |
+  |  translate | drift | synthesize-conda | license-audit |           |
+  |  risk-score | upgrade-plan | benchmark | mcp                      |
+  +---------------------------------+---------------------------------+
+                                    |
+                                    v
+  +-------------------------------------------------------------------+
+  |       Manifest Translator & Pure Safe Rust Core                   |
+  |  manifests.py: PolyglotPackage, drift, synthesize-conda           |
+  |  rust_core / conda_polyglot_core (#![forbid(unsafe_code)]):       |
+  |   - Kantian Transitive SPDX License Prover (LicenseNode)          |
+  |   - PyRisk Dependency Scorer (PyRiskDependency)                   |
+  |   - EvoPip Topological Upgrade Wave Planner (UpgradeCandidate)    |
+  +---------------------------------+---------------------------------+
+                                    |
+                                    v
+     Deterministic JSON Reports: Drift | Compliance | Risk | Waves
 ```
 
-## Module Layout
+## Module & Symbol Responsibilities
 
-| Layer | Responsibility | Key Invariant |
+| Path / Component | Key Symbols / Commands | Responsibility |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| `src/conda_polyglot_lock/manifests.py` | `PolyglotPackage`, `translate`, `drift`, `synthesize-conda` | Parses `requirements.txt`, `environment.yml`, `pyproject.toml`, and JSON; detects `only_in_left`, `only_in_right`, and `version_mismatches`. |
+| `src/conda_polyglot_lock/rust_core/` & `rust/` | `LicenseNode`, `audit_kantian_licenses_raw()`, `PyRiskDependency`, `UpgradeCandidate` | Pure Safe Rust (`#![forbid(unsafe_code)]`) engine with exact pure-Python fallback parity for SPDX proofs, PyRisk scoring, and EvoPip wave planning. |
+| `src/conda_polyglot_lock/cli.py` | `8` subcommands | Deterministic CLI with `--json` output (`translate`, `drift`, `synthesize-conda`, `license-audit`, `risk-score`, `upgrade-plan`, `benchmark`, `mcp`). |
+| `src/conda_polyglot_lock/mcp_server.py` | `conda-polyglot-lock-mcp` (`7` tools) | Exposes `polyglot_translate_manifest`, `polyglot_detect_drift`, `polyglot_synthesize_conda`, `polyglot_audit_kantian_licenses`, `polyglot_score_pyrisk`, `polyglot_plan_evopip_upgrades`, and `polyglot_benchmark`. |
+| `examples/quickstart.py` | Runnable end-to-end script | Exercises `LicenseNode` and `audit_kantian_licenses_raw(..., policy="permissive")`. |
 
-## Safety & Determinism Invariants
+## Four Core Capabilities
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+1. **Manifest Translator & Drift Detector (`manifests.py`):** Normalizes heterogeneous manifest formats into `PolyglotPackage` records and highlights `only_in_left`, `only_in_right`, and `version_mismatches`.
+2. **Kantian Transitive SPDX License Prover (`audit_kantian_licenses_raw`):** Walks full transitive dependency graphs (`LicenseNode`) under `permissive`, `weak-copyleft`, or `copyleft` policies.
+3. **PyRisk Dependency Scorer (`polyglot_score_pyrisk`):** Scores `PyRiskDependency` records across maintainer count, days since release, signature presence, known CVEs, and unpinned version ranges.
+4. **EvoPip Upgrade Wave Planner (`polyglot_plan_evopip_upgrades`):** Partitions `UpgradeCandidate` nodes into topological upgrade waves, isolating major version bumps into gated waves.
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## AIAG-VDA FMEA Table
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+| Failure Mode | Potential Effect | Severity | Cause | Occurrence | Detection | Mitigation |
+| :--- | :--- | :---: | :--- | :---: | :--- | :--- |
+| Transitive GPL pulled into permissive build | Legal / licensing violation | 9 | Unaudited nested dependency | 3 | `audit_kantian_licenses_raw()` | Run `license-audit` in CI under `policy="permissive"` |
+| Local Conda vs. prod pip version drift | "Works on my machine" outage | 8 | Divergent `environment.yml` & `requirements.txt` | 4 | `conda-polyglot-lock drift` | Fail CI on `version_mismatches`, `only_in_left`, `only_in_right` |
+| Unpinned risky dependency compromised | Supply-chain CVE exposure | 8 | Zero-signature / stale single-maintainer pkg | 3 | `polyglot_score_pyrisk` | Flag unpinned/CVE/low-maintainer deps pre-merge |
+| Big-bang major upgrade breaks build | Hard-to-bisect CI breakage | 7 | Upgrading all majors in one PR | 3 | `polyglot_plan_evopip_upgrades` | Isolate major bumps into gated topological waves |
+| Rust worker binary unavailable | Runtime failure on Python-only host | 4 | Installed without Cargo build | 4 | Fallback router | Transparent 1:1 pure-Python fallback |
 
-## Deployment & Operational Model
+## Operational Boundaries & Non-Goals
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`conda-polyglot-lock-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+- **Not a SAT / `libsolv` Package Installer:** Does not resolve or download binary wheels/tarballs; use **`prefix-dev/pixi`**, **`mamba`**, or **`astral-sh/uv`** for actual environment installation.
+- **Not a Binary ABI Compatibility Checker:** Does not inspect `manylinux` / `musllinux` `glibc` symbols or CUDA shared libraries.
 
-## Verification Checklist
+## Verification Strategy
 
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
+- `pytest -q` (with `-W error` and Hypothesis property tests) validates drift detection, SPDX proofs, risk scoring, and Rust/Python parity.
+- `ruff check .` (`line-length = 100`) and `mypy` enforce style and typing (`py.typed`).
+- `conda-polyglot-lock benchmark` confirms deterministic worker throughput.
 
-## References
+## Compatibility & Runtime Matrix
 
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# conda-polyglot-lock — Architecture
-
-`conda-polyglot-lock` detects manifest drift across `environment.yml`, `requirements.txt`, `pyproject.toml`, and `Cargo.toml`, proves transitive SPDX license compliance, scores supply-chain risk, and stages topological upgrade waves with zero runtime dependencies and an optional `#![forbid(unsafe_code)]` Rust acceleration worker.
-
-## System Topology
-
-```text
-Manifests (environment.yml / requirements.txt / pyproject.toml / Cargo.toml / JSON)
-  -> manifests.py (PolyglotPackage translator & drift detector)
-  -> Dual Engine:
-       - Rust (conda_polyglot_core): #![forbid(unsafe_code)] worker
-       - Python fallback: exact parity when worker absent
-  -> Engines:
-       - Kantian transitive SPDX license prover
-       - PyRisk dependency risk scorer
-       - EvoPip topological upgrade wave planner
-  -> CLI (8 subcommands) / Stdio MCP Server (MCP 2026-07-28, 7 tools)
-```
-
-## Failure Modes & Mitigations (FMEA)
-
-| Failure Mode | Impact | Mitigation |
+| Environment | Support | Notes |
 | :--- | :--- | :--- |
-| Transitive GPL/copyleft contamination | License violation in permissive build | Kantian SPDX graph prover blocks non-compliant edges |
-| Local Conda vs prod pip drift | Environment-specific runtime failures | `drift` reports `only_in_left`, `only_in_right`, `version_mismatches` |
-| Unpinned/abandoned dependency | Supply-chain risk | PyRisk scorer flags CVEs, low maintainer count, unpinned ranges |
-| Rust worker absent | Execution error | Exact-parity pure-Python fallback |
+| Python 3.10–3.13 | Primary | Zero third-party runtime dependencies (`dependencies = []`) |
+| Rust Core (`conda_polyglot_core`) | Optional | `#![forbid(unsafe_code)]` native acceleration |
+| CLI (`conda-polyglot-lock`) | Supported | 8 deterministic subcommands |
+| MCP (`conda-polyglot-lock-mcp`) | Supported | 7 stdio JSON-RPC 2.0 tools (`MCP 2026-07-28`) |
 
-See also: [spec.md](spec.md) and [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md).
+## Additional Implementation Notes
+
+- **Zero External Network Calls:** Audits local manifest files and dependency graphs offline with zero registry queries or telemetry.
+- **Apache-2.0 License:** Permissive open-source licensing (`LICENSE`, `NOTICE`).
+- **Deterministic Outputs:** Identical manifests always produce identical drift diffs, license compliance proofs, risk scores, and upgrade waves.
+- **Minimal Attack Surface:** Pure Python stdlib plus `#![forbid(unsafe_code)]` Rust eliminates heavy transitive solver dependencies.
+- **Cross-Platform:** Executes identically on Linux, macOS, and Windows workstations and CI runners.
+- **Typed Interfaces:** Ships `py.typed` for clean downstream integration.
+- **Fast Cold Start:** Completes manifest translation and SPDX graph proofs in milliseconds.
+- **Clear Architecture:** Separates manifest parsing (`manifests.py`), Rust core (`rust_core/`), CLI (`cli.py`), and MCP server (`mcp_server.py`).
+- **Composable with Modern Lockers:** Pairs cleanly with `pixi.lock`, `conda-lock.yml`, `uv.lock`, and `PEP 751 pylock.toml` workflows.
+- **Warning-Free Test Suite:** `pytest` runs with `-W error` so regressions fail immediately.
+- **Interactive Lab:** Paired with browser demo at `https://skupriienko.github.io/#ai-lab`.
+- **No Side Effects:** All audit and translation commands operate strictly read-only on caller manifests.
+- **Supply-Chain Focus:** Surfaces unpinned ranges, missing signatures, and known CVEs before dependencies hit production.
+- **Topological Safety:** Isolates major version upgrades into gated waves so regressions stay localized.
+- **Modular Test Suite:** Unit, integration, and Hypothesis property tests live under `tests/`.
+- **Strict Type Safety:** Passes `mypy` across Python 3.10–3.13 (`py.typed`).
+- **Deterministic Outputs:** Repeated executions on identical manifests yield identical JSON reports.
+- **Clean Subcommands:** `translate`, `drift`, `synthesize-conda`, `license-audit`, `risk-score`, `upgrade-plan`, `benchmark`, `mcp`.
+- **Lightweight Container Fit:** Runs inside minimal Python 3.10+ CI images without Conda or `libsolv` installed.
+- **Policy Flexibility:** Supports `permissive`, `weak-copyleft`, and `copyleft` SPDX license policies.
+- **Zero Background Daemons:** Executes synchronously and exits cleanly with zero lingering processes.
+- **Safe Local Operation:** Never downloads wheels, executes setup scripts, or mutates host environments.
+- **Supply-Chain Visibility:** Surfaces unpinned ranges, missing signatures, low maintainer counts, and CVEs.
+- **Rust Parity Guarantee:** `conda_polyglot_core` (`#![forbid(unsafe_code)]`) matches pure-Python fallback outputs.
+- **Apache-2.0 License:** Permissive open-source licensing (`LICENSE`, `NOTICE`).
+- **CI/CD Ready:** Plugs cleanly into GitHub Actions, GitLab CI, and pre-merge dependency gates.
+- **Clear Non-Goals:** Delegates SAT/PubGrub resolution and binary ABI checks to `pixi`, `uv`, `mamba`, and `conda-lock`.
