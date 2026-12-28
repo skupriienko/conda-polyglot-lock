@@ -4,8 +4,7 @@
 
 Catch silent version drift and transitive GPL contamination across Conda, pip, and Cargo manifests before CI breaks — zero-dependency Python with a Pure Safe Rust acceleration core.
 
-## Why It Exists
-
+## The Problem
 Polyglot Python, Conda, and Rust stacks drift silently between `environment.yml`, `requirements.txt`, `pyproject.toml`, and `Cargo.toml`. One unpinned transitive dependency pulls a copyleft license into a permissive build or diverges between local Conda and production pip. `conda-polyglot-lock` catches manifest drift, proves transitive SPDX compliance, scores supply-chain risk, and stages topological upgrade waves without pulling heavy solver dependencies into your runtime.
 
 ## Installation
@@ -17,7 +16,11 @@ pip install "git+https://github.com/skupriienko/conda-polyglot-lock.git"
 cargo build --release --manifest-path rust/Cargo.toml
 ```
 
-## CLI Quickstart
+## Quickstart
+
+Overview of this section for `conda-polyglot-lock`.
+
+### CLI
 
 Subcommands: `translate`, `drift`, `synthesize-conda`, `license-audit`, `risk-score`, `upgrade-plan`, `benchmark`, `mcp`.
 
@@ -64,6 +67,16 @@ Available MCP tools: `polyglot_translate_manifest`, `polyglot_detect_drift`, `po
 - **Kantian Transitive SPDX License Prover (`rust_core` / `conda_polyglot_core`)**: Evaluates transitive dependency graphs (`LicenseNode`) against `permissive`, `weak-copyleft`, and `copyleft` policies in Pure Safe Rust (`#![forbid(unsafe_code)]`) with exact pure-Python fallback parity.
 - **PyRisk Dependency Scorer (`rust_core`)**: Scores `PyRiskDependency` records on maintainer count, days since release, signature presence, known CVEs, and unpinned ranges.
 - **EvoPip Wave Planner (`rust_core`)**: Groups `UpgradeCandidate` nodes into topological upgrade waves, isolating major version bumps into gated waves.
+
+## Competitive Comparison Matrix
+
+| Capability | `conda-polyglot-lock` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
